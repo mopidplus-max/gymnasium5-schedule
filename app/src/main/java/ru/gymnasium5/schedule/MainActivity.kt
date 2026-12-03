@@ -94,7 +94,6 @@ class MainActivity : Activity() {
             ?.takeIf { it in 0..4 }
             ?: lastToday.coerceAtLeast(0)
 
-        setupWindow()
         buildUi()
     }
 
@@ -200,6 +199,8 @@ class MainActivity : Activity() {
         contentColumn.requestApplyInsets()
 
         setContentView(root)
+        setupWindow()
+        contentColumn.requestApplyInsets()
         renderContent()
     }
 

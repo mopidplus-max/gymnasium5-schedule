@@ -1,0 +1,59 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Build release APK
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: raspisanie-apk
+          path: app/build/outputs/apk/release/app-release.apk
+
+      - name: Prepare release asset
+        run: cp app/build/outputs/apk/release/app-release.apk Raspisanie-1.0.apk
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Расписание 1.0
+          body: |
+            APK для Android 8.0+ (minSdk 26).
+
+            Что внутри:
+            - 12 тем оформления: Minecraft, Glassmorphism, Neon Grid, Тетрадь,
+              Dark Academia, Kawaii, Терминал, Aurora, Synthwave, Minimal, Sakura, Ocean
+            - выбор акцентного цвета
+            - Material icons
+            - виджет расписания на сегодня
+            - редактор уроков и расписание звонков
+
+            Установите `Raspisanie-1.0.apk` на телефон.
+          files: Raspisanie-1.0.apk
+
+      - name: Summary
+        run: |
+          echo "### APK готов" >> $GITHUB_STEP_SUMMARY
+          echo "Скачать: https://github.com/${{ github.repository }}/releases/latest" >> $GITHUB_STEP_SUMMARY

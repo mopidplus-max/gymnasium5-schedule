@@ -55,10 +55,11 @@ object DefaultSchedule {
         val map = LinkedHashMap<Int, MutableList<Lesson>>()
         map[0] = mutableListOf(
             lesson(0, 1, "Разговор о важном", ""),
-            lesson(0, 2, "История", "36"),
-            lesson(0, 3, "Русский язык", "24"),
-            lesson(0, 4, "Математика", "8"),
-            lesson(0, 5, "Английский язык/Информатика", "38/41")
+            lesson(0, 2, "Биология", ""),
+            lesson(0, 3, "История", "36"),
+            lesson(0, 4, "Русский язык", "24"),
+            lesson(0, 5, "Математика", "8"),
+            lesson(0, 6, "Английский язык/Информатика", "38/41")
         )
         map[1] = mutableListOf(
             lesson(1, 1, "Русский язык", "24"),
@@ -165,11 +166,12 @@ class ScheduleStore(context: Context) {
         if (raw == null) {
             val defaults = DefaultSchedule.build()
             persist(defaults)
+            markDataVersion()
             return defaults
         }
-        return try {
+        val map = try {
             val root = JSONArray(raw)
-            val map = LinkedHashMap<Int, MutableList<Lesson>>()
+            val parsed = LinkedHashMap<Int, MutableList<Lesson>>()
             for (day in 0..4) {
                 val list = mutableListOf<Lesson>()
                 val dayArray = root.optJSONArray(day)
@@ -187,20 +189,45 @@ class ScheduleStore(context: Context) {
                         )
                     }
                 }
-                map[day] = list.sortedBy { it.num }.toMutableList()
+                parsed[day] = list.sortedBy { it.num }.toMutableList()
             }
-            map
+            parsed
         } catch (e: Exception) {
             val defaults = DefaultSchedule.build()
             persist(defaults)
             defaults
         }
+        return migrate(map)
+    }
+
+    /**
+     * Обновляет расписание по умолчанию, не трогая ручные правки:
+     * понедельник меняется, только если он всё ещё совпадает со старой версией.
+     */
+    private fun migrate(map: MutableMap<Int, MutableList<Lesson>>): MutableMap<Int, MutableList<Lesson>> {
+        if (prefs.getInt(KEY_DATA_VERSION, 1) >= DATA_VERSION) return map
+        val monday = map[0].orEmpty()
+        val isOldMonday = monday.size == 5 &&
+            monday[1].subject == "История" &&
+            monday[2].subject == "Русский язык"
+        if (isOldMonday) {
+            map[0] = DefaultSchedule.build()[0]!!
+            persist(map)
+        }
+        markDataVersion()
+        return map
+    }
+
+    private fun markDataVersion() {
+        prefs.edit().putInt(KEY_DATA_VERSION, DATA_VERSION).apply()
     }
 
     companion object {
         private const val KEY_SCHEDULE = "schedule"
         private const val KEY_THEME = "theme"
         private const val KEY_ACCENT = "accent"
+        private const val KEY_DATA_VERSION = "data_version"
+        private const val DATA_VERSION = 2
     }
 }
 

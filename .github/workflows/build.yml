@@ -69,16 +69,21 @@ jobs:
           path: app/build/outputs/apk/release/app-release.apk
 
       - name: Prepare release asset
-        run: cp app/build/outputs/apk/release/app-release.apk Raspisanie-1.0.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Raspisanie-1.1.apk
 
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Расписание 1.0
+          tag_name: v1.1.0
+          name: Расписание 1.1
           body: |
             APK для Android 8.0+ (minSdk 26).
+
+            Что нового в 1.1:
+            - понедельник: 2-й урок — биология, 3-й — история (дальше русский,
+              математика, английский/информатика)
+            - обновление ставится поверх 1.0 и само поправляет понедельник
 
             Что внутри:
             - 12 тем оформления: Minecraft, Glassmorphism, Neon Grid, Тетрадь,
@@ -88,8 +93,8 @@ jobs:
             - виджет расписания на сегодня
             - редактор уроков и расписание звонков
 
-            Установите `Raspisanie-1.0.apk` на телефон.
-          files: Raspisanie-1.0.apk
+            Установите `Raspisanie-1.1.apk` на телефон.
+          files: Raspisanie-1.1.apk
 
       - name: Summary
         run: |

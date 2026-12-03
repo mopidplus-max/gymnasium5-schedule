@@ -32,7 +32,9 @@ class SmokeTest {
     @Test
     fun defaultScheduleIsLoaded() {
         val store = ScheduleStore(context)
-        assertEquals(5, store.lessons(0).size)
+        assertEquals(6, store.lessons(0).size)
+        assertEquals("Биология", store.lessons(0)[1].subject)
+        assertEquals("История", store.lessons(0)[2].subject)
         assertEquals(6, store.lessons(1).size)
         assertEquals(7, store.lessons(2).size)
         assertEquals(7, store.lessons(3).size)

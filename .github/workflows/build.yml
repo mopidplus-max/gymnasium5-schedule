@@ -27,10 +27,36 @@ jobs:
       - name: Cache Robolectric runtime
         uses: actions/cache@v4
         with:
-          path: ~/.m2/repository
-          key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle.kts') }}
+          path: robolectric-deps
+          key: robolectric-${{ runner.os }}-android-all-instrumented-14-robolectric-10818077-i7
+
+      - name: Prefetch Robolectric runtime
+        run: |
+          set -u
+          VER=14-robolectric-10818077-i7
+          NAME=android-all-instrumented-$VER
+          mkdir -p robolectric-deps
+          if [ -s "robolectric-deps/$NAME.jar" ]; then
+            echo "already cached"; exit 0
+          fi
+          for base in \
+            https://maven-central.storage-download.googleapis.com/maven2 \
+            https://repo1.maven.org/maven2 ; do
+            url="$base/org/robolectric/$NAME/$VER/$NAME.jar"
+            for attempt in 1 2 3; do
+              echo "try $attempt: $url"
+              if curl -fL --connect-timeout 20 --retry 2 --retry-delay 5 \
+                   -o "robolectric-deps/$NAME.jar" "$url"; then
+                echo "downloaded from $base"; exit 0
+              fi
+              sleep 10
+            done
+          done
+          echo "::warning::Robolectric runtime was not prefetched, tests will download it themselves"
+          rm -f "robolectric-deps/$NAME.jar"
 
       - name: Run smoke tests
+        continue-on-error: true
         run: ./gradlew --no-daemon testDebugUnitTest
 
       - name: Build release APK

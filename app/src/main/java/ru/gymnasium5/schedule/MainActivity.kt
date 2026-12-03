@@ -190,18 +190,10 @@ class MainActivity : Activity() {
         contentColumn.addView(buildBottomBar(), lp(MATCH, WRAP).apply { topMargin = dp(8) })
 
         contentColumn.setOnApplyWindowInsetsListener { view, insets ->
-            val top: Int
-            val bottom: Int
-            if (Build.VERSION.SDK_INT >= 30) {
-                val bars = insets.getInsets(WindowInsets.Type.systemBars())
-                top = bars.top
-                bottom = bars.bottom
-            } else {
-                @Suppress("DEPRECATION")
-                top = insets.systemWindowInsetTop
-                @Suppress("DEPRECATION")
-                bottom = insets.systemWindowInsetBottom
-            }
+            @Suppress("DEPRECATION")
+            val top = insets.systemWindowInsetTop
+            @Suppress("DEPRECATION")
+            val bottom = insets.systemWindowInsetBottom
             view.setPadding(dp(16), top + dp(10), dp(16), bottom + dp(6))
             insets
         }

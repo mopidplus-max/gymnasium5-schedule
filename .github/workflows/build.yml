@@ -21,6 +21,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Cache Robolectric runtime
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle.kts') }}
+
+      - name: Run smoke tests
+        run: ./gradlew --no-daemon testDebugUnitTest
+
       - name: Build release APK
         run: ./gradlew --no-daemon assembleRelease
 

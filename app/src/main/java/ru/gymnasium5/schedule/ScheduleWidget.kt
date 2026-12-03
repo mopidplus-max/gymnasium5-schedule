@@ -96,6 +96,15 @@ class ScheduleWidget : AppWidgetProvider() {
 object WidgetRenderer {
 
     fun update(context: Context, manager: AppWidgetManager, widgetId: Int) {
+        try {
+            manager.updateAppWidget(widgetId, build(context))
+        } catch (ignored: Exception) {
+            // Launcher may reject a stale widget id while it is being removed.
+        }
+    }
+
+    /** Builds the remote layout for the current theme and day. */
+    fun build(context: Context): RemoteViews {
         val store = ScheduleStore(context)
         val theme = Themes.byId(store.themeId)
         val accent = store.accent ?: theme.accent
@@ -168,11 +177,6 @@ object WidgetRenderer {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         views.setOnClickPendingIntent(R.id.widget_root, pending)
-
-        try {
-            manager.updateAppWidget(widgetId, views)
-        } catch (ignored: Exception) {
-            // Launcher may reject a stale widget id while it is being removed.
-        }
+        return views
     }
 }
